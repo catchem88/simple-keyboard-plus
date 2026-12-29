@@ -31,6 +31,11 @@ enabled alongside the original Simple Keyboard.
   **Settings > Preferences > Show app icon** to remove it from the app drawer. Shown by default so a new
   install is still easy to find. With the icon hidden, settings remain reachable by long-pressing the
   comma key, or through system Settings > Languages & input.
+- **Emoji panel** - long-press the comma key and pick the smiley to open a grid of Unicode 16 emoji.
+  Tap an emoji to insert it, use the delete key on the panel to remove a character, or tap **ABC** to
+  return to typing. The list is built on first open and filtered to glyphs the device font can render,
+  so it costs nothing until used. Turn off **Settings > Preferences > Show emoji key** to remove the
+  smiley from the comma popup.
 
 ### Changed defaults
 
@@ -74,7 +79,6 @@ Sound and popup previously differed between phones and tablets. They are now the
 
 ### Features it does not have and probably never will
 
-- Emojis
 - GIFs
 - Spell checker
 - Swipe typing

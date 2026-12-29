@@ -23,7 +23,6 @@ import android.os.Build;
 import android.os.Bundle;
 
 import rkr.simplekeyboard.inputmethod.R;
-import rkr.simplekeyboard.inputmethod.keyboard.KeyboardLayoutSet;
 import rkr.simplekeyboard.inputmethod.latin.utils.ApplicationUtils;
 
 /**
@@ -57,11 +56,7 @@ public final class PreferencesSettingsFragment extends SubScreenFragment {
 
     @Override
     public void onSharedPreferenceChanged(final SharedPreferences prefs, final String key) {
-        if (key.equals(Settings.PREF_SHOW_SPECIAL_CHARS) ||
-                key.equals(Settings.PREF_SHOW_NUMBER_ROW)) {
-            KeyboardLayoutSet.onKeyboardThemeChanged();
-        }
-        else if(key.equals(Settings.PREF_SHOW_APP_ICON)) {
+        if(key.equals(Settings.PREF_SHOW_APP_ICON)) {
             ApplicationUtils.setLauncherIconVisible(getActivity(),
                     Settings.readShowAppIcon(prefs));
         }

@@ -39,6 +39,7 @@ public final class KeyboardIconsSet {
     public static final String NAME_DELETE_KEY = "delete_key";
     public static final String NAME_SETTINGS_KEY = "settings_key";
     public static final String NAME_PASTE_KEY = "paste_key";
+    public static final String NAME_EMOJI_KEY = "emoji_key";
     public static final String NAME_SPACE_KEY = "space_key";
     public static final String NAME_SPACE_KEY_FOR_NUMBER_LAYOUT = "space_key_for_number_layout";
     public static final String NAME_ENTER_KEY = "enter_key";
@@ -78,6 +79,7 @@ public final class KeyboardIconsSet {
         NAME_LANGUAGE_SWITCH_KEY,         R.drawable.sym_keyboard_language_switch,
         NAME_ZWNJ_KEY,                    R.drawable.sym_keyboard_zwnj,
         NAME_ZWJ_KEY,                     R.drawable.sym_keyboard_zwj,
+        NAME_EMOJI_KEY,                   R.drawable.sym_keyboard_emoji,
     };
 
     private static final int NUM_ICONS = NAMES_AND_ATTR_IDS.length / 2;
@@ -104,7 +106,6 @@ public final class KeyboardIconsSet {
             final int attrId = ATTR_ID_TO_ICON_ID.keyAt(index);
             try {
                 final Drawable icon = resources.getDrawable(attrId, theme);
-                setDefaultBounds(icon);
                 final Integer iconId = ATTR_ID_TO_ICON_ID.get(attrId);
                 mIcons[iconId] = icon;
             } catch (Resources.NotFoundException e) {
@@ -136,11 +137,5 @@ public final class KeyboardIconsSet {
             return mIcons[iconId];
         }
         throw new RuntimeException("unknown icon id: " + getIconName(iconId));
-    }
-
-    private static void setDefaultBounds(final Drawable icon)  {
-        if (icon != null) {
-            icon.setBounds(0, 0, icon.getIntrinsicWidth(), icon.getIntrinsicHeight());
-        }
     }
 }

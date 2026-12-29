@@ -29,12 +29,21 @@
                 latin:styleName="settingsMoreKeysStyle"
                 latin:backgroundType="functional" />
         </case>
-        <!-- clobberSettingsKey="false" -->
-        <default>
+        <case
+            latin:showEmojiKey="false"
+            >
             <key-style
                 latin:styleName="settingsMoreKeysStyle"
                 latin:keyLabelFlags="hasPopupHint"
                 latin:additionalMoreKeys="!text/keyspec_settings"
+                latin:backgroundType="functional" />
+        </case>
+        <!-- showEmojiKey="true", clobberSettingsKey="false" -->
+        <default>
+            <key-style
+                latin:styleName="settingsMoreKeysStyle"
+                latin:keyLabelFlags="hasPopupHint"
+                latin:additionalMoreKeys="!icon/emoji_key|!code/key_emoji,!icon/paste_key|!code/key_paste,!icon/settings_key|!code/key_settings"
                 latin:backgroundType="functional" />
         </default>
     </switch>

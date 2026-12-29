@@ -43,6 +43,7 @@ public class SettingsValues {
     public final boolean mKeyPreviewPopupOn;
     public final boolean mUseOnScreen;
     public final boolean mShowsLanguageSwitchKey;
+    public final boolean mShowsEmojiKey;
     public final boolean mImeSwitchEnabled;
     public final int mKeyLongpressTimeout;
     public final boolean mShowSpecialChars;
@@ -64,6 +65,8 @@ public class SettingsValues {
 
     public final int mBottomOffsetPortrait;
 
+    public final int mDensityDpi;
+
     public SettingsValues(final SharedPreferences prefs, final Resources res,
             final InputAttributes inputAttributes) {
         // Get the resources
@@ -79,6 +82,7 @@ public class SettingsValues {
         mKeyPreviewPopupOn = Settings.readKeyPreviewPopupEnabled(prefs, res);
         mUseOnScreen = Settings.readUseOnScreenKeyboard(prefs);
         mShowsLanguageSwitchKey = Settings.readShowLanguageSwitchKey(prefs);
+        mShowsEmojiKey = Settings.readShowEmojiKey(prefs);
         mImeSwitchEnabled = Settings.readEnableImeSwitch(prefs);
         mHasHardwareKeyboard = Settings.readHasHardwareKeyboard(res.getConfiguration());
 
@@ -89,6 +93,7 @@ public class SettingsValues {
         mKeyboardHeightScale = Settings.readKeyboardHeight(prefs, DEFAULT_SIZE_SCALE);
         mBottomOffsetPortrait = Settings.readBottomOffsetPortrait(prefs);
         mDisplayOrientation = res.getConfiguration().orientation;
+        mDensityDpi = res.getConfiguration().densityDpi;
         mShowSpecialChars = Settings.readShowSpecialChars(prefs);
         mShowNumberRow = Settings.readShowNumberRow(prefs);
         mSpaceSwipeEnabled = Settings.readSpaceSwipeEnabled(prefs);
@@ -107,9 +112,5 @@ public class SettingsValues {
 
     public boolean isSameInputType(final EditorInfo editorInfo) {
         return mInputAttributes.isSameInputType(editorInfo);
-    }
-
-    public boolean hasSameOrientation(final Configuration configuration) {
-        return mDisplayOrientation == configuration.orientation;
     }
 }

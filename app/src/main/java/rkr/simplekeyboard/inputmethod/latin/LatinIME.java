@@ -297,6 +297,9 @@ public class LatinIME extends InputMethodService implements KeyboardActionListen
 
     @Override
     public boolean onEvaluateInputViewShown() {
+        if (mKeyboardSwitcher.isShowingEmojiPanel()) {
+            return true;
+        }
         final boolean useOnScreen = super.onEvaluateInputViewShown();
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.BAKLAVA) {
             return useOnScreen;
@@ -307,15 +310,7 @@ public class LatinIME extends InputMethodService implements KeyboardActionListen
 
     @Override
     public void onConfigurationChanged(final Configuration conf) {
-        SettingsValues settingsValues = mSettings.getCurrent();
-        if (settingsValues.mHasHardwareKeyboard != Settings.readHasHardwareKeyboard(conf)) {
-            // If the state of having a hardware keyboard changed, then we want to reload the
-            // settings to adjust for that.
-            // TODO: we should probably do this unconditionally here, rather than only when we
-            // have a change in hardware keyboard configuration.
-            loadSettings();
-        }
-
+        loadSettings();
         mKeyboardSwitcher.onConfigurationChanged();
 
         super.onConfigurationChanged(conf);
@@ -386,6 +381,7 @@ public class LatinIME extends InputMethodService implements KeyboardActionListen
         // Switch to the null consumer to handle cases leading to early exit below, for which we
         // also wouldn't be consuming gesture data.
         final KeyboardSwitcher switcher = mKeyboardSwitcher;
+        final MainKeyboardView oldKeyboardView = switcher.getMainKeyboardView();
         switcher.updateKeyboardTheme();
         final MainKeyboardView mainKeyboardView = switcher.getMainKeyboardView();
         // If we are starting input in a different text field from before, we'll have to reload
@@ -419,8 +415,9 @@ public class LatinIME extends InputMethodService implements KeyboardActionListen
             return;
         }
 
+        final boolean viewChanged = mainKeyboardView != oldKeyboardView;
         final boolean inputTypeChanged = !currentSettingsValues.isSameInputType(editorInfo);
-        final boolean isDifferentTextField = !restarting || inputTypeChanged;
+        final boolean isDifferentTextField = !restarting || inputTypeChanged || viewChanged;
 
         // The EditorInfo might have a flag that affects fullscreen mode.
         // Note: This call should be done by InputMethodService?
@@ -446,8 +443,12 @@ public class LatinIME extends InputMethodService implements KeyboardActionListen
         }
 
         if (isDifferentTextField ||
-                !currentSettingsValues.hasSameOrientation(getResources().getConfiguration())) {
+                currentSettingsValues.mDisplayOrientation != getResources().getConfiguration().orientation ||
+                currentSettingsValues.mDensityDpi != getResources().getConfiguration().densityDpi) {
             loadSettings();
+        }
+        if (mKeyboardSwitcher.isShowingEmojiPanel()) {
+            mKeyboardSwitcher.hideEmojiPanel();
         }
         if (isDifferentTextField) {
             mainKeyboardView.closing();
@@ -470,11 +471,13 @@ public class LatinIME extends InputMethodService implements KeyboardActionListen
         super.onWindowShown();
         if (isInputViewShown())
             setNavigationBarColor();
+        mKeyboardSwitcher.hideEmojiPanel();
     }
 
     @Override
     public void onWindowHidden() {
         super.onWindowHidden();
+        mKeyboardSwitcher.hideEmojiPanel();
         final MainKeyboardView mainKeyboardView = mKeyboardSwitcher.getMainKeyboardView();
         if (mainKeyboardView != null) {
             mainKeyboardView.closing();
@@ -483,6 +486,7 @@ public class LatinIME extends InputMethodService implements KeyboardActionListen
 
     void onFinishInputInternal() {
         super.onFinishInput();
+        mKeyboardSwitcher.hideEmojiPanel();
 
         final MainKeyboardView mainKeyboardView = mKeyboardSwitcher.getMainKeyboardView();
         if (mainKeyboardView != null) {
@@ -492,6 +496,7 @@ public class LatinIME extends InputMethodService implements KeyboardActionListen
 
     void onFinishInputViewInternal(final boolean finishingInput) {
         super.onFinishInputView(finishingInput);
+        mKeyboardSwitcher.hideEmojiPanel();
     }
 
     protected void deallocateMemory() {
@@ -522,6 +527,7 @@ public class LatinIME extends InputMethodService implements KeyboardActionListen
 
     @Override
     public void hideWindow() {
+        mKeyboardSwitcher.hideEmojiPanel();
         mKeyboardSwitcher.onHideWindow();
 
         if (TRACE) Debug.stopMethodTracing();
@@ -719,6 +725,14 @@ public class LatinIME extends InputMethodService implements KeyboardActionListen
     public void switchToNextSubtype() {
         final IBinder token = getWindow().getWindow().getAttributes().token;
         mRichImm.switchToNextInputMethod(token, !shouldSwitchToOtherInputMethods(token));
+    }
+
+    public void showEmojiPanel() {
+        mKeyboardSwitcher.showEmojiPanel();
+    }
+
+    public void hideEmojiPanel() {
+        mKeyboardSwitcher.hideEmojiPanel();
     }
 
     // TODO: Instead of checking for alphabetic keyboard here, separate keycodes for

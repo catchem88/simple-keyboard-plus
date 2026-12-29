@@ -32,9 +32,11 @@ import rkr.simplekeyboard.inputmethod.event.Event;
 import rkr.simplekeyboard.inputmethod.keyboard.KeyboardLayoutSet.KeyboardLayoutSetException;
 import rkr.simplekeyboard.inputmethod.keyboard.internal.KeyboardState;
 import rkr.simplekeyboard.inputmethod.keyboard.internal.KeyboardTextsSet;
+import rkr.simplekeyboard.inputmethod.latin.EmojiPanel;
 import rkr.simplekeyboard.inputmethod.latin.InputView;
 import rkr.simplekeyboard.inputmethod.latin.LatinIME;
 import rkr.simplekeyboard.inputmethod.latin.RichInputMethodManager;
+import rkr.simplekeyboard.inputmethod.latin.common.Constants;
 import rkr.simplekeyboard.inputmethod.latin.settings.Settings;
 import rkr.simplekeyboard.inputmethod.latin.settings.SettingsValues;
 import rkr.simplekeyboard.inputmethod.latin.utils.CapsModeUtils;
@@ -46,6 +48,7 @@ public final class KeyboardSwitcher implements KeyboardState.SwitchActions {
     private static final String TAG = KeyboardSwitcher.class.getSimpleName();
 
     private MainKeyboardView mKeyboardView;
+    private EmojiPanel mEmojiPanel;
     private LatinIME mLatinIME;
     private RichInputMethodManager mRichImm;
 
@@ -55,6 +58,7 @@ public final class KeyboardSwitcher implements KeyboardState.SwitchActions {
     // TODO: The following {@link KeyboardTextsSet} should be in {@link KeyboardLayoutSet}.
     private final KeyboardTextsSet mKeyboardTextsSet = new KeyboardTextsSet();
 
+    private int mDensityDpi;
     private KeyboardTheme mKeyboardTheme;
     private Context mThemeContext;
 
@@ -87,18 +91,15 @@ public final class KeyboardSwitcher implements KeyboardState.SwitchActions {
     }
 
     public void onConfigurationChanged() {
-        mKeyboardTheme = KeyboardTheme.getKeyboardTheme(mLatinIME);
-        mThemeContext = new ContextThemeWrapper(mLatinIME, mKeyboardTheme.mStyleId);
-        KeyboardLayoutSet.onKeyboardThemeChanged();
-        if (mKeyboardView != null && Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
-            // Live color pallet reloading doesn't work, need to rerender the View
-            mLatinIME.setInputView(onCreateInputView());
-        }
+        mThemeContext = null;
+        updateKeyboardTheme();
     }
 
     private boolean updateKeyboardThemeAndContextThemeWrapper(final Context context,
             final KeyboardTheme keyboardTheme) {
-        if (mThemeContext == null || !keyboardTheme.equals(mKeyboardTheme)) {
+        final int densityDpi = Settings.getInstance().getCurrent().mDensityDpi;
+        if (mThemeContext == null || !keyboardTheme.equals(mKeyboardTheme) || densityDpi != mDensityDpi) {
+            mDensityDpi = densityDpi;
             mKeyboardTheme = keyboardTheme;
             mThemeContext = new ContextThemeWrapper(context, keyboardTheme.mStyleId);
             KeyboardLayoutSet.onKeyboardThemeChanged();
@@ -113,7 +114,7 @@ public final class KeyboardSwitcher implements KeyboardState.SwitchActions {
                 mThemeContext, editorInfo);
         final Resources res = mThemeContext.getResources();
         final int keyboardWidth = mLatinIME.getMaxWidth();
-        final int keyboardHeight = ResourceUtils.getKeyboardHeight(res, settingsValues);
+        final int keyboardHeight = ResourceUtils.getKeyboardHeight(mLatinIME, res, settingsValues);
         final int keyboardBottomOffset = ResourceUtils.getKeyboardBottomOffset(res, settingsValues);
         builder.setKeyboardTheme(mKeyboardTheme.mThemeId);
         builder.setKeyboardGeometry(keyboardWidth, keyboardHeight, keyboardBottomOffset);
@@ -121,6 +122,7 @@ public final class KeyboardSwitcher implements KeyboardState.SwitchActions {
         builder.setLanguageSwitchKeyEnabled(mLatinIME.shouldShowLanguageSwitchKey());
         builder.setShowSpecialChars(settingsValues.mShowSpecialChars);
         builder.setShowNumberRow(settingsValues.mShowNumberRow);
+        builder.setShowEmojiKey(settingsValues.mShowsEmojiKey);
         mKeyboardLayoutSet = builder.build();
         try {
             mState.onLoadKeyboard(currentAutoCapsState, currentRecapitalizeState);
@@ -356,6 +358,22 @@ public final class KeyboardSwitcher implements KeyboardState.SwitchActions {
         return mKeyboardView;
     }
 
+    public void showEmojiPanel() {
+        if (mEmojiPanel != null) {
+            mEmojiPanel.open(mKeyboardView.getHeight());
+        }
+    }
+
+    public void hideEmojiPanel() {
+        if (mEmojiPanel != null) {
+            mEmojiPanel.close();
+        }
+    }
+
+    public boolean isShowingEmojiPanel() {
+        return mEmojiPanel != null && mEmojiPanel.isOpen();
+    }
+
     public void deallocateMemory() {
         if (mKeyboardView != null) {
             mKeyboardView.cancelAllOngoingEvents();
@@ -375,6 +393,23 @@ public final class KeyboardSwitcher implements KeyboardState.SwitchActions {
 
         mKeyboardView = currentInputView.findViewById(R.id.keyboard_view);
         mKeyboardView.setKeyboardActionListener(mLatinIME);
+        mEmojiPanel = currentInputView.findViewById(R.id.emoji_panel);
+        mEmojiPanel.setListener(new EmojiPanel.Listener() {
+            @Override
+            public void onEmojiSelected(final String emoji) {
+                mLatinIME.onTextInput(emoji);
+            }
+
+            @Override
+            public void onDeleteKey() {
+                mLatinIME.onCodeInput(Constants.CODE_DELETE, -1, -1, false);
+            }
+
+            @Override
+            public void onBackKey() {
+                hideEmojiPanel();
+            }
+        });
         return currentInputView;
     }
 }

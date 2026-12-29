@@ -3817,6 +3817,18 @@ public final class KeyboardTextsTable {
         /* keyspec_currency */ "\u20B9",
     };
 
+    /* Locale tg: Tajik */
+    private static final String[] TEXTS_tg = {
+        /* morekeys_a ~ */
+        null, null, null, null,
+        /* ~ morekeys_u */
+        // Label for "switch to alphabetic" key.
+        // U+0410: "А" CYRILLIC CAPITAL LETTER A
+        // U+0411: "Б" CYRILLIC CAPITAL LETTER BE
+        // U+0412: "В" CYRILLIC CAPITAL LETTER VE
+        /* keylabel_to_alpha */ "\u0410\u0411\u0412",
+    };
+
     /* Locale th: Thai */
     private static final String[] TEXTS_th = {
         /* morekeys_a ~ */
@@ -3977,7 +3989,7 @@ public final class KeyboardTextsTable {
         // U+0438: "и" CYRILLIC SMALL LETTER I
         /* keyspec_east_slavic_row3_5 */ "\u0438",
         // U+044A: "ъ" CYRILLIC SMALL LETTER HARD SIGN
-        /* morekeys_cyrillic_soft_sign */ "\u044A",
+        /* morekeys_cyrillic_soft_sign */ "\u044A,\u044B",
         /* keyspec_symbols_1 ~ */
         null, null, null, null, null, null, null, null, null, null, null, null, null, null, null,
         null, null, null, null, null, null, null, null, null, null, null, null, null, null, null,
@@ -3994,9 +4006,9 @@ public final class KeyboardTextsTable {
         /* morekeys_cyrillic_i */ null,
         null, null, null, null, null, null, null, null,
         null, null, null, null, null, null, null, null, null, null,
-        null, null, null, null, null, null, null, null, null,
+        null, null, null, null, null, null, null, null,
         // U+044D: "э" CYRILLIC SMALL LETTER E
-        /* morekeys_east_slavic_row2_11 */ "\u044d",
+        /* #119: morekeys_east_slavic_row2_11 */ "\u044d",
     };
 
     /* Locale ur: Urdu */
@@ -4540,6 +4552,7 @@ public final class KeyboardTextsTable {
         "ta_LK"  , TEXTS_ta_LK, /*   2/ 12 Tamil (Sri Lanka) */
         "ta_SG"  , TEXTS_ta_SG, /*   1/  5 Tamil (Singapore) */
         "te_IN"  , TEXTS_te_IN, /*   2/ 12 Telugu (India) */
+        "tg"     , TEXTS_tg,    /*   1/  5 Tajik */
         "th"     , TEXTS_th,    /*   2/ 12 Thai */
         "tl"     , TEXTS_tl,    /*   7/  8 Tagalog */
         "tr"     , TEXTS_tr,    /*  11/ 18 Turkish */

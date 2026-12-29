@@ -20,8 +20,8 @@ android {
         compileSdk 37
         minSdkVersion 24
         targetSdkVersion 37
-        versionCode 147
-        versionName "6.6"
+        versionCode 153
+        versionName "6.12"
     }
     signingConfigs {
         release {
@@ -43,6 +43,11 @@ android {
         }
     }
     namespace 'rkr.simplekeyboard.inputmethod'
+
+    dependenciesInfo {
+        includeInApk = false
+        includeInBundle = false
+    }
 }
 
 dependencies {

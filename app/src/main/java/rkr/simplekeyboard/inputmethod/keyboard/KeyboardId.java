@@ -66,6 +66,7 @@ public final class KeyboardId {
     public final String mCustomActionLabel;
     public final boolean mShowMoreKeys;
     public final boolean mShowNumberRow;
+    public final boolean mShowEmojiKey;
 
     private final int mHashCode;
 
@@ -84,6 +85,7 @@ public final class KeyboardId {
                 ? mEditorInfo.actionLabel.toString() : null;
         mShowMoreKeys = params.mShowMoreKeys;
         mShowNumberRow = params.mShowNumberRow;
+        mShowEmojiKey = params.mShowEmojiKey;
 
         mHashCode = computeHashCode(this);
     }
@@ -104,7 +106,10 @@ public final class KeyboardId {
                 id.navigateNext(),
                 id.navigatePrevious(),
                 id.mSubtype,
-                id.mThemeId
+                id.mThemeId,
+                id.mShowEmojiKey,
+                id.mShowMoreKeys,
+                id.mShowNumberRow
         });
     }
 
@@ -125,7 +130,10 @@ public final class KeyboardId {
                 && other.navigateNext() == navigateNext()
                 && other.navigatePrevious() == navigatePrevious()
                 && other.mSubtype.equals(mSubtype)
-                && other.mThemeId == mThemeId;
+                && other.mThemeId == mThemeId
+                && other.mShowEmojiKey == mShowEmojiKey
+                && other.mShowMoreKeys == mShowMoreKeys
+                && other.mShowNumberRow == mShowNumberRow;
     }
 
     private static boolean isAlphabetKeyboard(final int elementId) {
@@ -176,7 +184,7 @@ public final class KeyboardId {
 
     @Override
     public String toString() {
-        return String.format(Locale.ROOT, "[%s %s:%s %dx%d +%d %s %s%s%s%s%s%s %s]",
+        return String.format(Locale.ROOT, "[%s %s:%s %dx%d +%d %s %s%s%s%s%s%s%s %s]",
                 elementIdToName(mElementId),
                 mSubtype.getLocale(),
                 mSubtype.getKeyboardLayoutSet(),
@@ -188,6 +196,7 @@ public final class KeyboardId {
                 (mClobberSettingsKey ? " clobberSettingsKey" : ""),
                 (passwordInput() ? " passwordInput" : ""),
                 (mLanguageSwitchKeyEnabled ? " languageSwitchKeyEnabled" : ""),
+                (mShowEmojiKey ? " showEmojiKey" : " hideEmojiKey"),
                 (isMultiLine() ? " isMultiLine" : ""),
                 KeyboardTheme.getKeyboardThemeName(mThemeId)
         );
